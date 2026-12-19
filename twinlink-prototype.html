@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="description" content="TwinLink consent-based device companion prototype" />
+  <title>TwinLink — Device Companion</title>
+  <style>
+    :root{
+      --bg:#090e1b;--panel:#111a2c;--panel2:#151f34;--line:rgba(159,178,219,.13);
+      --text:#eef3ff;--muted:#91a0bc;--blue:#6d8cff;--cyan:#55d6d0;--green:#53d69a;
+      --amber:#f5bd63;--red:#fa7185;--shadow:0 24px 70px rgba(0,0,0,.28);--radius:20px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at 12% -5%,rgba(74,105,201,.2),transparent 31%),radial-gradient(circle at 95% 5%,rgba(41,173,177,.12),transparent 25%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    button,input{font:inherit}button{cursor:pointer}
+    .shell{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1480px;margin:auto;min-height:100vh;padding:22px;gap:22px}
+    .sidebar{background:rgba(15,23,40,.86);border:1px solid var(--line);border-radius:24px;padding:22px 15px;display:flex;flex-direction:column;min-height:calc(100vh - 44px);box-shadow:var(--shadow)}
+    .brand{display:flex;align-items:center;gap:12px;padding:3px 9px 25px}
+    .logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(140deg,#7894ff,#4bd5ce);display:grid;place-items:center;color:#091326;font-weight:900;font-size:20px;box-shadow:0 8px 25px rgba(87,136,255,.28)}
+    .brand strong{font-size:18px;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+    .nav-label{padding:11px 12px 8px;color:#697895;text-transform:uppercase;letter-spacing:1.3px;font-size:10px;font-weight:800}
+    .nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#9eacc7;text-align:left;padding:12px 13px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:.2s}
+    .nav button:hover,.nav button.active{background:rgba(109,140,255,.13);color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--blue)}
+    .ico{width:19px;height:19px;display:inline-grid;place-items:center;font-size:16px}
+    .side-bottom{margin-top:auto}.secure-card{margin:18px 5px 5px;padding:15px;border-radius:16px;background:linear-gradient(145deg,rgba(83,214,154,.1),rgba(85,214,208,.05));border:1px solid rgba(83,214,154,.18)}
+    .secure-card b{font-size:12px}.secure-card p{font-size:11px;color:var(--muted);margin:6px 0 0}
+    main{min-width:0;padding:6px 4px 28px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:5px 0 26px}
+    .eyebrow{font-size:11px;color:var(--cyan);font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.topbar h1{font-size:27px;letter-spacing:-.8px;margin:3px 0 0}.top-actions{display:flex;align-items:center;gap:10px}
+    .status-pill{display:flex;gap:8px;align-items:center;background:rgba(83,214,154,.09);border:1px solid rgba(83,214,154,.2);color:#8ae9bd;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700}
+    .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(83,214,154,.1)}
+    .avatar{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;background:#1c2943;font-weight:800;color:#cbd7f4}
+    .hero{position:relative;overflow:hidden;padding:25px 27px;border-radius:23px;background:linear-gradient(110deg,#202f5a 0%,#182b49 53%,#123b48 100%);border:1px solid rgba(151,181,255,.2);box-shadow:var(--shadow);margin-bottom:20px}
+    .hero:after{content:"";position:absolute;width:280px;height:280px;border:1px solid rgba(169,205,255,.13);border-radius:50%;right:5%;top:-160px;box-shadow:0 0 0 25px rgba(169,205,255,.035),0 0 0 55px rgba(169,205,255,.025)}
+    .hero-content{position:relative;z-index:1;max-width:650px}.hero h2{font-size:23px;margin:0 0 8px;letter-spacing:-.5px}.hero p{color:#c0cce6;margin:0 0 17px;max-width:590px;font-size:13px}
+    .btn{border:0;border-radius:11px;padding:10px 15px;font-weight:750;font-size:12px;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .btn-primary{background:linear-gradient(130deg,#8ca4ff,#5f7eff);color:#08132a;box-shadow:0 7px 20px rgba(101,132,255,.2)}.btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+    .btn-ghost{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#edf2ff}.btn-ghost:hover{background:rgba(255,255,255,.12)}
+    .btn-muted{background:#202c44;color:#cbd6ed;border:1px solid var(--line)}.btn-danger{background:rgba(250,113,133,.12);color:#ff9aab;border:1px solid rgba(250,113,133,.2)}
+    .grid{display:grid;gap:17px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:19px}.stat,.card{background:rgba(17,26,44,.87);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 12px 35px rgba(0,0,0,.12)}
+    .stat{padding:17px 18px}.stat-head{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.stat-icon{width:29px;height:29px;border-radius:9px;display:grid;place-items:center;background:rgba(109,140,255,.14);color:#a9bbff}.stat strong{display:block;font-size:25px;letter-spacing:-.7px;margin-top:12px}.stat small{color:#7f8ca8;font-size:11px}
+    .content-grid{grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);align-items:start}.card{padding:19px}.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.card h3{font-size:15px;margin:0;letter-spacing:-.2px}.sub{font-size:11px;color:var(--muted);margin-top:4px}.link-btn{border:0;background:none;color:#9fb1ff;font-size:11px;font-weight:750}
+    .device-row{display:flex;align-items:center;gap:13px;padding:14px 0;border-bottom:1px solid var(--line)}.device-row:last-child{border:0;padding-bottom:0}.device-icon{width:43px;height:48px;border-radius:12px;background:linear-gradient(145deg,#27395e,#1d2a43);display:grid;place-items:center;font-size:19px;border:1px solid rgba(157,181,255,.13)}
+    .device-info{flex:1;min-width:0}.device-info b{font-size:13px}.device-info p{margin:3px 0 0;color:var(--muted);font-size:11px}.tag{font-size:10px;padding:5px 8px;border-radius:999px;background:rgba(83,214,154,.1);color:#8ae9bd;border:1px solid rgba(83,214,154,.17);white-space:nowrap}.tag.pending{background:rgba(245,189,99,.1);color:#f4c981;border-color:rgba(245,189,99,.17)}
+    .activity-list{display:grid;gap:3px}.activity{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.activity:last-child{border:0}.activity-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:15px;flex:none}.call{background:rgba(83,214,154,.12);color:#75e2ad}.missed{background:rgba(250,113,133,.12);color:#ff8a9d}.message{background:rgba(109,140,255,.13);color:#a9bbff}.activity-main{flex:1;min-width:0}.activity-main b{display:block;font-size:12px}.activity-main span{display:block;color:var(--muted);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.activity-time{font-size:10px;color:#7e8ba6;white-space:nowrap}
+    .incoming{border:1px solid rgba(109,140,255,.2);background:linear-gradient(145deg,rgba(109,140,255,.1),rgba(85,214,208,.045));padding:17px;border-radius:16px;margin-bottom:15px}.incoming-top{display:flex;align-items:center;gap:10px}.caller{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:#283b64;color:#c9d5ff;font-weight:800}.incoming b{font-size:13px}.incoming small{display:block;color:var(--muted);font-size:10px}.incoming p{font-size:11px;color:#b2bfd9;margin:13px 0}.call-actions{display:flex;gap:8px}.call-actions button{flex:1}
+    .permission{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.permission:last-child{border:0}.check{color:var(--green);font-size:15px}.permission b{font-size:11px;display:block}.permission span{color:var(--muted);font-size:10px;display:block;margin-top:2px}
+    .notice{padding:12px 14px;border:1px solid rgba(245,189,99,.18);background:rgba(245,189,99,.07);border-radius:13px;color:#d8c59f;font-size:11px;margin-top:17px}
+    .page{display:none}.page.active{display:block}.section-title{margin:0 0 4px;font-size:20px}.section-desc{color:var(--muted);font-size:12px;margin:0 0 19px}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.field label{font-size:11px;color:#a8b6d0;display:block;margin-bottom:7px}.field input{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:#0c1425;color:var(--text);outline:none}.field input:focus{border-color:#708cff}.role-card{padding:17px;border:1px solid var(--line);background:#121d31;border-radius:15px}.role-card h4{margin:0 0 4px;font-size:13px}.role-card p{margin:0;color:var(--muted);font-size:11px}.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+    .empty{padding:35px 15px;text-align:center;color:var(--muted);font-size:12px}.message-row{padding:14px 0;border-bottom:1px solid var(--line)}.message-row:last-child{border:0}.message-row-head{display:flex;justify-content:space-between;gap:10px}.message-row b{font-size:12px}.message-row time{font-size:10px;color:var(--muted)}.message-row p{color:#aab8d1;font-size:11px;margin:6px 0 0}
+    footer{color:#667590;text-align:center;font-size:10px;padding:22px 0 0}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(3,7,15,.74);backdrop-filter:blur(8px);display:none;place-items:center;padding:18px;z-index:10}.modal-backdrop.show{display:grid}.modal{width:min(470px,100%);background:#121c30;border:1px solid rgba(155,177,225,.2);border-radius:22px;padding:23px;box-shadow:0 30px 90px rgba(0,0,0,.5)}.modal h3{margin:0 0 5px}.modal>p{color:var(--muted);font-size:12px;margin:0 0 18px}.code-box{font-size:28px;letter-spacing:8px;font-weight:900;text-align:center;padding:19px;border-radius:14px;background:#0a1324;border:1px dashed #5d77c4;color:#d8e1ff;margin:14px 0}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#e6edff;color:#0b1428;padding:11px 16px;border-radius:12px;font-size:12px;font-weight:750;box-shadow:var(--shadow);transition:.25s;z-index:20;max-width:calc(100% - 30px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}.sidebar{min-height:calc(100vh - 32px)}}
+    @media(max-width:720px){.shell{display:block;padding:12px}.sidebar{min-height:0;padding:12px;border-radius:18px;margin-bottom:17px}.brand{padding:2px 5px 12px}.nav-label,.side-bottom{display:none}.nav{display:flex;overflow:auto;gap:5px}.nav button{white-space:nowrap;padding:9px 11px;font-size:11px}.nav button .ico{font-size:14px;width:15px}.topbar{margin:7px 2px 18px;align-items:flex-start}.topbar h1{font-size:22px}.status-pill{font-size:0;padding:10px}.status-pill .dot{margin:0}.avatar{width:35px;height:35px}.hero{padding:21px 19px}.hero h2{font-size:20px}.stats{gap:10px}.stat{padding:13px}.stat strong{font-size:22px}.card{padding:15px}.form-grid,.role-grid{grid-template-columns:1fr}}
+    @media(max-width:390px){.top-actions{gap:6px}.hero .btn{width:100%}.stats{grid-template-columns:1fr 1fr}.activity-time{display:none}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="logo">T</div><div><strong>TwinLink</strong><small>Connected device companion</small></div></div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="active" data-page="overview"><span class="ico">◫</span> Overview</button>
+        <button data-page="calls"><span class="ico">♧</span> Calls</button>
+        <button data-page="messages"><span class="ico">▤</span> Messages</button>
+        <button data-page="devices"><span class="ico">▣</span> Devices & pairing</button>
+        <button data-page="privacy"><span class="ico">◇</span> Privacy & access</button>
+      </nav>
+      <div class="side-bottom"><div class="secure-card"><b>◈ Privacy-first connection</b><p>Both phones must be paired by their owner. Access can be paused or revoked at any time.</p></div></div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div><div class="eyebrow">Your connected space</div><h1 id="pageTitle">Overview</h1></div>
+        <div class="top-actions"><div class="status-pill"><span class="dot"></span> Demo mode</div><div class="avatar">U</div></div>
+      </header>
+
+      <section class="page active" id="overview">
+        <div class="hero"><div class="hero-content"><div class="eyebrow">One connection. Two devices.</div><h2>Your devices, working together.</h2><p>Pair your own phones to view approved call and message activity on your companion device. Both devices stay visible and consent-controlled.</p><button class="btn btn-primary" id="pairNow">＋ Pair a device</button></div></div>
+        <div class="grid stats">
+          <div class="stat"><div class="stat-head"><span>Paired devices</span><span class="stat-icon">▣</span></div><strong id="pairedCount">1 / 2</strong><small>One device waiting to pair</small></div>
+          <div class="stat"><div class="stat-head"><span>Recent calls</span><span class="stat-icon">♧</span></div><strong>08</strong><small>Sample activity today</small></div>
+          <div class="stat"><div class="stat-head"><span>Messages</span><span class="stat-icon">▤</span></div><strong>12</strong><small>Sample synced items</small></div>
+          <div class="stat"><div class="stat-head"><span>Connection</span><span class="stat-icon">⌁</span></div><strong style="font-size:19px;color:#f4c981">Demo</strong><small>No live device connection</small></div>
+        </div>
+        <div class="grid content-grid">
+          <div class="card"><div class="card-head"><div><h3>My devices</h3><div class="sub">Manage your paired phones</div></div><button class="link-btn" data-goto="devices">Manage devices →</button></div>
+            <div class="device-row"><div class="device-icon">▯</div><div class="device-info"><b>Phone A · Main device</b><p>Source device · This is where permissions are granted</p></div><span class="tag">This device</span></div>
+            <div class="device-row"><div class="device-icon">▯</div><div class="device-info"><b>Phone B · Companion</b><p>Receiver device · Pair to continue</p></div><span class="tag pending" id="deviceBTag">Not paired</span></div>
+            <div class="notice">Demo preview: the activity below is fictional sample data. This page does not read your phone's calls, SMS, or microphone.</div>
+          </div>
+          <div class="card"><div class="card-head"><div><h3>Call handoff</h3><div class="sub">Example incoming call on Phone A</div></div><span class="tag pending">Demo</span></div>
+            <div class="incoming"><div class="incoming-top"><div class="caller">AR</div><div><b>Alex Rahman</b><small>Incoming mobile call · Phone A</small></div></div><p>Remote answering requires a supported native Android calling service or carrier call forwarding. This web preview cannot answer a SIM call.</p><div class="call-actions"><button class="btn btn-primary" id="answerDemo">Answer on B</button><button class="btn btn-muted" id="declineDemo">Decline</button></div></div>
+            <div class="sub">Connection status</div><div class="device-row" style="padding-top:10px"><div class="activity-icon call">⌁</div><div class="device-info"><b>Secure link</b><p>Waiting for Phone B to pair</p></div><span class="tag pending">Offline</span></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:17px"><div class="card-head"><div><h3>Recent activity</h3><div class="sub">Sample records · not taken from a real phone</div></div><button class="link-btn" data-goto="calls">View all →</button></div><div class="activity-list" id="overviewActivity"></div></div>
+      </section>
+
+      <section class="page" id="calls">
+        <h2 class="section-title">Calls</h2><p class="section-desc">A sample call history layout for the paired companion device.</p>
+        <div class="card"><div class="card-head"><div><h3>Recent calls on Phone A</h3><div class="sub">Demo records only</div></div><span class="tag pending">Preview</span></div><div class="activity-list" id="callsActivity"></div><div class="notice">To receive ordinary SIM calls on another phone, use your mobile operator's supported call-forwarding option. For answering inside TwinLink over the internet, both phones need a native VoIP/call-routing service; HTML alone cannot transfer SIM call audio.</div></div>
+      </section>
+
+      <section class="page" id="messages">
+        <h2 class="section-title">Messages</h2><p class="section-desc">A sample inbox showing how approved messages could appear on Phone B.</p>
+        <div class="card"><div class="card-head"><div><h3>Inbox · Phone A</h3><div class="sub">Fictional preview messages</div></div><span class="tag pending">Preview</span></div><div id="messageList"></div><div class="notice">Android restricts SMS access. A real app must request the appropriate permissions transparently, comply with Play Store policies, and sync only messages the device owner has chosen to share.</div></div>
+      </section>
+
+      <section class="page" id="devices">
+        <h2 class="section-title">Devices & pairing</h2><p class="section-desc">Pair two phones that you own or have clear permission to connect.</p>
+        <div class="grid content-grid">
+          <div class="card"><div class="card-head"><div><h3>Pair your companion phone</h3><div class="sub">Use the same account on both devices</div></div><span class="tag pending" id="pairStatus">Waiting</span></div>
+            <div class="role-grid"><div class="role-card"><h4>Phone A · Source</h4><p>Approves which call and message information can be shared.</p></div><div class="role-card"><h4>Phone B · Companion</h4><p>Receives the approved activity after secure pairing.</p></div></div>
+            <div class="field"><label for="deviceName">Companion phone name</label><input id="deviceName" value="Phone B" maxlength="28" /></div>
+            <div style="display:flex;gap:9px;margin-top:14px;flex-wrap:wrap"><button class="btn btn-primary" id="generateCode">Generate pairing code</button><button class="btn btn-muted" id="disconnect" disabled>Unpair device</button></div>
+            <div class="notice">This prototype generates a local demo code only. A production app needs an authenticated backend, short-lived one-time pairing tokens, and encrypted transport.</div>
+          </div>
+          <div class="card"><div class="card-head"><div><h3>Setup checklist</h3><div class="sub">Requirements for a real Android build</div></div></div>
+            <div class="permission"><span class="check">✓</span><div><b>Install on both phones</b><span>Use the same verified account and pair each device.</span></div></div>
+            <div class="permission"><span class="check">✓</span><div><b>Explicit access on Phone A</b><span>Owner approves each Android permission in system settings.</span></div></div>
+            <div class="permission"><span class="check">✓</span><div><b>Encrypted sync service</b><span>Relay approved events securely between devices.</span></div></div>
+            <div class="permission"><span class="check">✓</span><div><b>Call routing / VoIP</b><span>Required for internet-based answering; not supplied by a web page.</span></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="privacy">
+        <h2 class="section-title">Privacy & access</h2><p class="section-desc">The source phone owner stays in control of sharing.</p>
+        <div class="grid content-grid">
+          <div class="card"><div class="card-head"><div><h3>Permission model</h3><div class="sub">What a real Android app should request</div></div></div>
+            <div class="permission"><span class="check">◇</span><div><b>Call information</b><span>Request only the Android permissions and default-dialer role that are genuinely required and permitted.</span></div></div>
+            <div class="permission"><span class="check">◇</span><div><b>SMS access</b><span>Request only where policy and the app's core purpose allow it; never collect secretly.</span></div></div>
+            <div class="permission"><span class="check">◇</span><div><b>Notifications</b><span>Explain what notifications are shared and let the owner turn sharing off.</span></div></div>
+            <div class="permission"><span class="check">◇</span><div><b>Microphone / call audio</b><span>Use only during a clearly indicated call session with user permission.</span></div></div>
+          </div>
+          <div class="card"><div class="card-head"><div><h3>Control your connection</h3></div><span class="tag">Owner controls</span></div><p style="font-size:12px;color:var(--muted);margin-top:0">A paired phone must be visible in the account. The owner can stop sharing or remove the companion at any time.</p><button class="btn btn-danger" id="revokeAccess">Revoke companion access</button><div class="notice">No hidden monitoring, silent installation, or access to another person's calls/messages is supported.</div></div>
+        </div>
+      </section>
+      <footer>TwinLink prototype · Local demo only · No phone data is collected or transmitted</footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="pairModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal"><div class="eyebrow">Secure device pairing</div><h3 id="modalTitle">Connect Phone B</h3><p>Open TwinLink on your own Phone B and enter this one-time demo code. This code is generated locally and does not establish a real connection.</p><div class="code-box" id="pairCode">------</div><div class="sub">Demo code expires when you close this page.</div><div class="modal-actions"><button class="btn btn-muted" id="closeModal">Close</button><button class="btn btn-primary" id="confirmPair">Confirm demo pairing</button></div></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const sampleActivity = [
+      {type:'call',name:'Alex Rahman',detail:'Outgoing call · 4 min 12 sec',time:'10:42 AM'},
+      {type:'message',name:'Samira',detail:'Are we still meeting this afternoon?',time:'10:18 AM'},
+      {type:'missed',name:'Unknown number',detail:'Missed call · Sample record',time:'09:51 AM'},
+      {type:'message',name:'Work group',detail:'The updated schedule has been shared.',time:'09:12 AM'},
+      {type:'call',name:'Dad',detail:'Incoming call · 2 min 08 sec',time:'Yesterday'}
+    ];
+    const sampleMessages = [
+      {name:'Samira',time:'10:18 AM',body:'Are we still meeting this afternoon?'},
+      {name:'Work group',time:'09:12 AM',body:'The updated schedule has been shared.'},
+      {name:'Alex Rahman',time:'Yesterday',body:'Thanks, I received the details.'},
+      {name:'Delivery update',time:'Yesterday',body:'Your parcel status has been updated.'}
+    ];
+    const titles={overview:'Overview',calls:'Calls',messages:'Messages',devices:'Devices & pairing',privacy:'Privacy & access'};
+    const toastEl=document.getElementById('toast');let toastTimer;let paired=false;
+    function toast(message){toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),3200)}
+    function activityMarkup(item){const icon=item.type==='message'?'▤':'♧';const cls=item.type==='message'?'message':item.type==='missed'?'missed':'call';return `<div class="activity"><div class="activity-icon ${cls}">${icon}</div><div class="activity-main"><b>${escapeHtml(item.name)}</b><span>${escapeHtml(item.detail)}</span></div><div class="activity-time">${escapeHtml(item.time)}</div></div>`}
+    function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    document.getElementById('overviewActivity').innerHTML=sampleActivity.slice(0,4).map(activityMarkup).join('');
+    document.getElementById('callsActivity').innerHTML=sampleActivity.filter(x=>x.type!=='message').map(activityMarkup).join('');
+    document.getElementById('messageList').innerHTML=sampleMessages.map(m=>`<div class="message-row"><div class="message-row-head"><b>${escapeHtml(m.name)}</b><time>${escapeHtml(m.time)}</time></div><p>${escapeHtml(m.body)}</p></div>`).join('');
+    function navigate(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.getElementById('pageTitle').textContent=titles[page]||'Overview';window.scrollTo({top:0,behavior:'smooth'})}
+    document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+    document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.goto)));
+    const modal=document.getElementById('pairModal');
+    function openPair(){const code=String(Math.floor(100000+Math.random()*900000));document.getElementById('pairCode').textContent=code;modal.classList.add('show');}
+    document.getElementById('pairNow').addEventListener('click',()=>{navigate('devices');openPair()});
+    document.getElementById('generateCode').addEventListener('click',openPair);
+    document.getElementById('closeModal').addEventListener('click',()=>modal.classList.remove('show'));
+    document.getElementById('confirmPair').addEventListener('click',()=>{paired=true;modal.classList.remove('show');const name=document.getElementById('deviceName').value.trim()||'Phone B';document.getElementById('deviceBTag').textContent='Paired · Demo';document.getElementById('deviceBTag').classList.remove('pending');document.getElementById('pairStatus').textContent='Demo paired';document.getElementById('pairStatus').classList.remove('pending');document.getElementById('pairedCount').textContent='2 / 2';document.querySelector('#devices .role-grid .role-card:nth-child(2) p').textContent=name+' · Demo paired locally';document.getElementById('disconnect').disabled=false;toast('Demo pairing complete. No live data is connected.');});
+    document.getElementById('disconnect').addEventListener('click',unpair);
+    function unpair(){paired=false;document.getElementById('deviceBTag').textContent='Not paired';document.getElementById('deviceBTag').classList.add('pending');document.getElementById('pairStatus').textContent='Waiting';document.getElementById('pairStatus').classList.add('pending');document.getElementById('pairedCount').textContent='1 / 2';document.querySelector('#devices .role-grid .role-card:nth-child(2) p').textContent='Receiver device · Pair to continue.';document.getElementById('disconnect').disabled=true;toast('Companion removed from this local demo.');}
+    document.getElementById('revokeAccess').addEventListener('click',()=>{if(paired)unpair();else toast('No companion is currently paired.');});
+    document.getElementById('answerDemo').addEventListener('click',()=>toast('Demo only: a native VoIP/call-routing service is required to answer calls on Phone B.'));
+    document.getElementById('declineDemo').addEventListener('click',()=>toast('Demo call dismissed. No real call was affected.'));
+    modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('show')});
+  </script>
+</body>
+</html>
