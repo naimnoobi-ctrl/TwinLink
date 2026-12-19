@@ -16,3 +16,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "TwinLink"
+include(":app-a")
+include(":app-b")
